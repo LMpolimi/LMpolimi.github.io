@@ -1,1 +1,463 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#134E5E">
+<title>SADLE – Mappe Interattive</title>
+<style>
+  :root {
+    --primary: #134E5E;
+    --primary-dark: #0F3D4C;
+    --accent: #4E9A51;
+    --accent-dark: #2E7D32;
+    --bg: #F4F7F6;
+    --text: #12262D;
+    --muted: #4A6169;
+    --on-primary: #FFFFFF;
+    --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
 
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    flex: none;
+    background: var(--primary);
+    color: var(--on-primary);
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) calc(env(safe-area-inset-right, 0px) + 10px) 10px calc(env(safe-area-inset-left, 0px) + 10px);
+    border-bottom: 3px solid var(--accent);
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: .01em;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  h1 span { font-weight: 500; opacity: .85; }
+  .counter {
+    flex: none;
+    font-size: .8rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: rgba(255,255,255,.14);
+    font-variant-numeric: tabular-nums;
+  }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+
+  .controls {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+  }
+
+  button, select {
+    font-family: inherit;
+    min-height: 46px;
+    border-radius: 10px;
+    border: 0;
+    margin: 0;
+  }
+  button:focus-visible, select:focus-visible, a:focus-visible {
+    outline: 3px solid #BFE3C1;
+    outline-offset: 2px;
+  }
+
+  .nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 46px;
+    padding: 0 12px;
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--on-primary);
+    background: rgba(255,255,255,.12);
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .nav svg { width: 18px; height: 18px; flex: none; }
+  .nav .lbl { display: none; }
+  .nav:active { background: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .nav:disabled { opacity: .4; cursor: default; }
+  .nav:disabled:active { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
+
+  .select-wrap { position: relative; min-width: 0; }
+  select {
+    width: 100%;
+    padding: 0 38px 0 14px;
+    font-size: 16px; /* evita lo zoom automatico su iOS */
+    font-weight: 600;
+    color: var(--text);
+    background: #fff;
+    appearance: none;
+    -webkit-appearance: none;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .select-wrap::after {
+    content: "";
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin-top: -6px;
+    border-right: 2.5px solid var(--accent-dark);
+    border-bottom: 2.5px solid var(--accent-dark);
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+
+  .info-toggle {
+    width: 34px;
+    min-height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--on-primary);
+    background: rgba(255,255,255,.12);
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35);
+    border-radius: 99px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .info-toggle svg { width: 18px; height: 18px; }
+  .info-toggle[aria-expanded="true"] { background: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+  /* ---------- Barra info richiudibile ---------- */
+  .info {
+    flex: none;
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows .2s ease;
+    background: #E3EFE5;
+    border-bottom: 1px solid #C5DCC8;
+  }
+  .info[data-open="false"] { grid-template-rows: 0fr; border-bottom-color: transparent; }
+  .info-inner {
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 calc(env(safe-area-inset-right, 0px) + 6px) 0 calc(env(safe-area-inset-left, 0px) + 12px);
+  }
+  .info p {
+    flex: 1;
+    margin: 0;
+    padding: 8px 0;
+    font-size: .84rem;
+    line-height: 1.35;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .info p strong { color: var(--primary-dark); }
+  .info-close {
+    flex: none;
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--accent-dark);
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* ---------- Area mappa ---------- */
+  main {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: var(--bg);
+  }
+  main iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+    opacity: 0;
+    transition: opacity .25s ease;
+  }
+  main iframe.ready { opacity: 1; }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px;
+    text-align: center;
+    background: var(--bg);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .overlay[hidden] { display: none; }
+  .spinner {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 4px solid #CFE3D1;
+    border-top-color: var(--accent);
+    animation: spin .9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .overlay .err { display: none; max-width: 22rem; color: var(--text); font-weight: 500; line-height: 1.45; }
+  .overlay .actions { display: none; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .overlay.error .spinner, .overlay.error .msg { display: none; }
+  .overlay.error .err { display: block; }
+  .overlay.error .actions { display: flex; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 18px;
+    font-size: .95rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: #fff;
+    background: var(--accent-dark);
+    border-radius: 10px;
+    min-height: 46px;
+    cursor: pointer;
+  }
+  .btn.alt { background: transparent; color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
+
+  /* ---------- Schermi più larghi ---------- */
+  @media (min-width: 440px) {
+    .nav .lbl { display: inline; }
+    .nav { padding: 0 14px 0 10px; }
+    .nav.next { padding: 0 10px 0 14px; }
+  }
+  @media (min-width: 720px) {
+    h1 { font-size: 1.2rem; }
+    .controls { max-width: 760px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation-duration: 2.4s; }
+    .info, main iframe { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="top">
+      <h1>SADLE <span>– Mappe Interattive</span></h1>
+      <div class="top-actions">
+        <span class="counter" id="counter" aria-live="polite">1 / 7</span>
+        <button class="info-toggle" id="infoToggle" type="button" aria-expanded="true" aria-controls="info" aria-label="Mostra o nascondi la descrizione">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="nav prev" id="prev" type="button" aria-label="Tavola precedente">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span class="lbl">Precedente</span>
+      </button>
+      <div class="select-wrap">
+        <select id="picker" aria-label="Scegli la tavola"></select>
+      </div>
+      <button class="nav next" id="next" type="button" aria-label="Tavola successiva">
+        <span class="lbl">Successiva</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="info" id="info" data-open="true" aria-label="Descrizione della tavola">
+    <div class="info-inner">
+      <p id="infoText"></p>
+      <button class="info-close" id="infoClose" type="button">Nascondi</button>
+    </div>
+  </section>
+
+  <main id="stage">
+    <div class="overlay" id="overlay" role="status">
+      <div class="spinner" aria-hidden="true"></div>
+      <div class="msg">Caricamento cartografia…</div>
+      <div class="err" id="errText">La mappa sta impiegando più tempo del previsto. Controlla la connessione e riprova.</div>
+      <div class="actions">
+        <button class="btn" id="retry" type="button">Riprova</button>
+        <a class="btn alt" id="openTab" href="#" target="_blank" rel="noopener">Apri in una nuova scheda</a>
+      </div>
+    </div>
+    <noscript><p style="padding:24px">Per visualizzare le mappe interattive è necessario abilitare JavaScript.</p></noscript>
+  </main>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // Ordine di presentazione: le tavole corrispondono alle slide indicate.
+  var TAVOLE = [
+    { n: 1, path: "mappe/mappa1/index.html", titolo: "Contesto macroregionale",
+      desc: "Contesto macroregionale e corridoi alpini: Alpino interno, Nordalpino, Pedemontano." },
+    { n: 2, path: "mappe/mappa2/index.html", titolo: "Progetti pilota",
+      desc: "Infrastrutture di trasporto, poli della conoscenza e flussi multimodali transfrontalieri." },
+    { n: 3, path: "mappe/mappa3/index.html", titolo: "Zoom-in Gordona (IT)",
+      desc: "Dettaglio locale Gordona (IT): terminale Autoverlad, datacenter interrato e previsioni PTCP." },
+    { n: 4, path: "mappe/mappa4/index.html", titolo: "Zoom-in Lostallo (CH)",
+      desc: "Dettaglio locale Lostallo (CH): terminale a Cabbiolo, svincolo A13 e datacenter interrato." },
+    { n: 5, path: "mappe/mappa5/index.html", titolo: "Scenario di riqualificazione",
+      desc: "Confronto Lostallo – Gordona: scenario di riqualificazione transfrontaliera." },
+    { n: 6, path: "mappe/mappa6/index.html", titolo: "Trasporto pubblico",
+      desc: "Scenario di progetto del trasporto pubblico, servizi alla persona e poli produttivi." },
+    { n: 7, path: "mappe/mappa7/index.html", titolo: "Corridoi verdi",
+      desc: "Integrazione del progetto con i corridoi verdi: rete ecologica, sentieri e piste ciclabili." }
+  ];
+
+  var LOAD_TIMEOUT_MS = 25000;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var picker = $("picker"), prevBtn = $("prev"), nextBtn = $("next");
+  var counter = $("counter"), info = $("info"), infoText = $("infoText");
+  var infoToggle = $("infoToggle"), infoClose = $("infoClose");
+  var stage = $("stage"), overlay = $("overlay");
+  var retryBtn = $("retry"), openTab = $("openTab");
+
+  var current = -1, frame = null, timer = null;
+
+  // Selettore
+  TAVOLE.forEach(function (t, i) {
+    var o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = "Tavola " + t.n + " – " + t.titolo;
+    picker.appendChild(o);
+  });
+
+  function setOverlay(state) {          // "loading" | "error" | "off"
+    overlay.hidden = state === "off";
+    overlay.classList.toggle("error", state === "error");
+  }
+
+  function destroyFrame() {
+    clearTimeout(timer);
+    if (frame) {
+      frame.onload = frame.onerror = null;
+      frame.src = "about:blank";        // libera memoria della mappa precedente
+      frame.remove();
+      frame = null;
+    }
+  }
+
+  function loadFrame(i) {
+    destroyFrame();
+    setOverlay("loading");
+    openTab.href = TAVOLE[i].path;
+
+    var f = document.createElement("iframe");
+    f.title = "Tavola " + TAVOLE[i].n + " – " + TAVOLE[i].titolo;
+    f.setAttribute("allowfullscreen", "");
+    f.onload = function () {
+      clearTimeout(timer);
+      f.classList.add("ready");
+      setOverlay("off");
+    };
+    frame = f;
+    stage.appendChild(f);
+    f.src = TAVOLE[i].path;             // l'unico iframe caricato è quello selezionato
+
+    timer = setTimeout(function () {
+      if (frame === f && !f.classList.contains("ready")) setOverlay("error");
+    }, LOAD_TIMEOUT_MS);
+  }
+
+  function show(i, opts) {
+    i = Math.max(0, Math.min(TAVOLE.length - 1, i));
+    if (i === current && !(opts && opts.force)) return;
+    current = i;
+    var t = TAVOLE[i];
+    picker.value = String(i);
+    counter.textContent = t.n + " / " + TAVOLE.length;
+    infoText.innerHTML = "";
+    var b = document.createElement("strong");
+    b.textContent = "Tavola " + t.n + ". ";
+    infoText.appendChild(b);
+    infoText.appendChild(document.createTextNode(t.desc));
+    prevBtn.disabled = i === 0;
+    nextBtn.disabled = i === TAVOLE.length - 1;
+    try { history.replaceState(null, "", "#tavola-" + t.n); } catch (e) {}
+    loadFrame(i);
+  }
+
+  function fromHash() {
+    var m = /^#tavola-(\d+)$/.exec(location.hash);
+    var n = m ? parseInt(m[1], 10) : 1;
+    return (n >= 1 && n <= TAVOLE.length) ? n - 1 : 0;
+  }
+
+  function setInfo(open) {
+    info.dataset.open = open ? "true" : "false";
+    infoToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open) { infoClose.tabIndex = -1; } else { infoClose.removeAttribute("tabindex"); }
+  }
+
+  picker.addEventListener("change", function () { show(parseInt(picker.value, 10)); });
+  prevBtn.addEventListener("click", function () { show(current - 1); });
+  nextBtn.addEventListener("click", function () { show(current + 1); });
+  retryBtn.addEventListener("click", function () { show(current, { force: true }); });
+  infoToggle.addEventListener("click", function () { setInfo(info.dataset.open !== "true"); });
+  infoClose.addEventListener("click", function () { setInfo(false); });
+  window.addEventListener("hashchange", function () { show(fromHash()); });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.target === picker || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowLeft") show(current - 1);
+    if (e.key === "ArrowRight") show(current + 1);
+  });
+
+  show(fromHash());
+})();
+</script>
+</body>
+</html>
