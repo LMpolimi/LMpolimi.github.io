@@ -21,8 +21,12 @@
   *, *::before, *::after { box-sizing: border-box; }
 
   html, body {
+    display: block;
+    width: 100%;
+    max-width: none;
     height: 100%;
     margin: 0;
+    padding: 0;
     overflow: hidden;
     overscroll-behavior: none;
     background: var(--bg);
@@ -35,9 +39,13 @@
   .app {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: none;
+    margin: 0;
     height: 100vh;
     height: 100dvh;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
   }
 
   /* ---------- Header ---------- */
@@ -205,16 +213,29 @@
 
   /* ---------- Area mappa ---------- */
   main {
+    display: block;
     position: relative;
     flex: 1 1 auto;
+    align-self: stretch;
+    width: 100%;
+    max-width: none;
     min-height: 0;
+    margin: 0;
+    padding: 0;
     background: var(--bg);
   }
   main iframe {
+    display: block;
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     width: 100%;
+    max-width: none;
     height: 100%;
+    margin: 0;
+    padding: 0;
     border: 0;
     background: #fff;
     opacity: 0;
@@ -380,6 +401,48 @@
     overlay.classList.toggle("error", state === "error");
   }
 
+  // Forza la mappa interna (qgis2web: Leaflet o OpenLayers) a ricalcolare
+  // la propria dimensione, così occupa tutta la larghezza dell'iframe.
+  var FIT_CSS =
+    "html,body{width:100%!important;max-width:none!important;height:100%!important;margin:0!important;padding:0!important;overflow:hidden}" +
+    "#map{width:100%!important;max-width:none!important;height:100%!important;margin:0!important;padding:0!important}";
+
+  function fitFrame(f) {
+    f = f || frame;
+    if (!f) return;
+    try {
+      var w = f.contentWindow, d = w && w.document;
+      if (!d || !d.head) return;
+      if (!d.getElementById("sadle-fit")) {
+        var s = d.createElement("style");
+        s.id = "sadle-fit";
+        s.textContent = FIT_CSS;
+        d.head.appendChild(s);
+      }
+      w.dispatchEvent(new Event("resize"));
+      var m = w.map;
+      if (m && typeof m.invalidateSize === "function") m.invalidateSize({ animate: false }); // Leaflet
+      else if (m && typeof m.updateSize === "function") m.updateSize();                      // OpenLayers
+    } catch (e) { /* iframe non accessibile (es. file://): il CSS dell'iframe resta comunque al 100% */ }
+  }
+
+  function fitSoon(f) {
+    fitFrame(f);
+    [150, 500, 1200].forEach(function (ms) {
+      setTimeout(function () { if (frame === (f || frame)) fitFrame(f); }, ms);
+    });
+  }
+
+  var resizeTimer = null;
+  function onViewportChange() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { fitFrame(); }, 120);
+  }
+  window.addEventListener("resize", onViewportChange);
+  window.addEventListener("orientationchange", onViewportChange);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", onViewportChange);
+  if (window.ResizeObserver) new ResizeObserver(onViewportChange).observe(stage);
+
   function destroyFrame() {
     clearTimeout(timer);
     if (frame) {
@@ -402,6 +465,7 @@
       clearTimeout(timer);
       f.classList.add("ready");
       setOverlay("off");
+      fitSoon(f);
     };
     frame = f;
     stage.appendChild(f);
