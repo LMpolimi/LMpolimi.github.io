@@ -15,6 +15,8 @@
     --text: #12262D;
     --muted: #4A6169;
     --on-primary: #FFFFFF;
+    --line: #D5DEDC;
+    --panel-w: clamp(340px, 28vw, 420px);
     --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
 
@@ -47,6 +49,8 @@
     height: 100dvh;
     padding: 0 0 env(safe-area-inset-bottom, 0px);
   }
+  /* evita l'animazione del pannello al primo disegno della pagina */
+  .app.no-anim .panel, .app.no-anim .scrim { transition: none !important; }
 
   /* ---------- Header ---------- */
   header {
@@ -65,6 +69,7 @@
   }
   h1 {
     margin: 0;
+    min-width: 0;
     font-size: 1.05rem;
     font-weight: 700;
     letter-spacing: .01em;
@@ -151,73 +156,50 @@
     pointer-events: none;
   }
 
-  .info-toggle {
-    width: 34px;
-    min-height: 34px;
-    padding: 0;
+  /* Pulsante Info: evidenziato quando la scheda è aperta */
+  .info-btn {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 13px 0 10px;
+    font-size: .9rem;
+    font-weight: 700;
     color: var(--on-primary);
     background: rgba(255,255,255,.12);
-    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35);
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.5);
     border-radius: 99px;
     cursor: pointer;
     touch-action: manipulation;
+    transition: background .15s ease, box-shadow .15s ease;
   }
-  .info-toggle svg { width: 18px; height: 18px; }
-  .info-toggle[aria-expanded="true"] { background: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .info-btn svg { width: 19px; height: 19px; flex: none; }
+  .info-btn[aria-expanded="true"] {
+    background: var(--accent-dark);
+    box-shadow: inset 0 0 0 2px #fff, 0 0 0 3px rgba(78,154,81,.55);
+  }
 
-  /* ---------- Barra info richiudibile ---------- */
-  .info {
-    flex: none;
-    display: grid;
-    grid-template-rows: 1fr;
-    transition: grid-template-rows .2s ease;
-    background: #E3EFE5;
-    border-bottom: 1px solid #C5DCC8;
-  }
-  .info[data-open="false"] { grid-template-rows: 0fr; border-bottom-color: transparent; }
-  .info-inner {
-    min-height: 0;
-    overflow: hidden;
+  /* ---------- Area di lavoro: scheda info + mappa ---------- */
+  .workspace {
+    flex: 1 1 auto;
     display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 calc(env(safe-area-inset-right, 0px) + 6px) 0 calc(env(safe-area-inset-left, 0px) + 12px);
-  }
-  .info p {
-    flex: 1;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    min-width: 0;
     margin: 0;
-    padding: 8px 0;
-    font-size: .84rem;
-    line-height: 1.35;
-    color: var(--text);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .info p strong { color: var(--primary-dark); }
-  .info-close {
-    flex: none;
-    min-height: 36px;
-    padding: 0 10px;
-    font-size: .8rem;
-    font-weight: 600;
-    color: var(--accent-dark);
-    background: transparent;
-    cursor: pointer;
-    touch-action: manipulation;
+    padding: 0;
   }
 
-  /* ---------- Area mappa ---------- */
   main {
     display: block;
     position: relative;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     align-self: stretch;
-    width: 100%;
+    width: auto;
+    min-width: 0;
     max-width: none;
     min-height: 0;
     margin: 0;
@@ -289,6 +271,173 @@
   }
   .btn.alt { background: transparent; color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
 
+  /* ---------- Pannello scheda informativa (info.png) ---------- */
+  .panel {
+    background: #fff;
+    color: var(--text);
+    overflow: hidden;
+  }
+  .panel-inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: var(--panel-w);
+  }
+  .panel-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 6px 10px 6px 14px;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+  }
+  .panel-title {
+    flex: 1;
+    min-width: 0;
+    font-size: .88rem;
+    font-weight: 700;
+    color: var(--primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 768px) { .panel-title .sub { display: none; } }
+  .zoom, .panel-close { display: none; }
+  .zoom { align-items: center; gap: 4px; }
+  .zoom button {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 8px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--primary);
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .zoom button.pct { min-width: 56px; font-size: .8rem; font-variant-numeric: tabular-nums; }
+  .zoom button:disabled { opacity: .4; }
+  .panel-close {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: .88rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent-dark);
+    cursor: pointer;
+    touch-action: manipulation;
+    white-space: nowrap;
+  }
+
+  .panel-scroll {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;   /* il pinch è gestito da JavaScript */
+    background: #fff;
+  }
+  .panel-scroll img {
+    display: none;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .panel[data-state="ready"] .panel-scroll img { display: block; }
+
+  .panel-msg {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 36px 24px;
+    text-align: center;
+    font-size: .9rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .panel[data-state="loading"] .panel-msg,
+  .panel[data-state="error"] .panel-msg { display: flex; }
+  .panel-msg .spinner { width: 30px; height: 30px; border-width: 3px; }
+  .panel[data-state="error"] .panel-msg .spinner { display: none; }
+
+  .scrim { display: none; }
+
+  /* Desktop / orizzontale: sidebar a sinistra, aperta di default */
+  @media (min-width: 769px) {
+    .panel {
+      flex: none;
+      width: var(--panel-w);
+      border-right: 1px solid var(--line);
+      box-shadow: 2px 0 10px rgba(15,61,76,.08);
+      transition: width .22s ease, visibility 0s;
+      visibility: visible;
+    }
+    .panel[data-open="false"] {
+      width: 0;
+      border-right-width: 0;
+      box-shadow: none;
+      visibility: hidden;
+      transition: width .22s ease, visibility 0s .22s;
+    }
+  }
+
+  /* Mobile / verticale: drawer in sovraimpressione, chiuso di default */
+  @media (max-width: 768px) {
+    .panel {
+      position: fixed;
+      z-index: 30;
+      left: 4vw;
+      width: 92vw;
+      top: calc(env(safe-area-inset-top, 0px) + 3vh);
+      top: calc(env(safe-area-inset-top, 0px) + 3dvh);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 2vh);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 2dvh);
+      border-radius: 18px;
+      box-shadow: 0 14px 44px rgba(0,0,0,.4);
+      transform: translateY(108%);
+      visibility: hidden;
+      transition: transform .25s ease, visibility 0s .25s;
+    }
+    .panel[data-open="true"] {
+      transform: none;
+      visibility: visible;
+      transition: transform .25s ease, visibility 0s;
+    }
+    .panel-inner { width: 100%; }
+    .panel-bar { border-radius: 18px 18px 0 0; }
+    .panel-scroll { border-radius: 0 0 18px 18px; }
+    .zoom { display: flex; }
+    .panel-close { display: inline-flex; align-items: center; }
+    .scrim {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(15,61,76,.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    .scrim[data-open="true"] { opacity: 1; pointer-events: auto; }
+  }
+  @media (max-width: 400px) {
+    h1 { font-size: .98rem; }
+    .panel-bar { padding-left: 10px; }
+    .panel-title { font-size: .8rem; }
+  }
+
   /* ---------- Schermi più larghi ---------- */
   @media (min-width: 440px) {
     .nav .lbl { display: inline; }
@@ -301,20 +450,21 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .spinner { animation-duration: 2.4s; }
-    .info, main iframe { transition: none; }
+    main iframe, .panel, .scrim { transition: none !important; }
   }
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app no-anim" id="app">
 
   <header>
     <div class="top">
       <h1>SADLE <span>– Mappe Interattive</span></h1>
       <div class="top-actions">
         <span class="counter" id="counter" aria-live="polite">1 / 7</span>
-        <button class="info-toggle" id="infoToggle" type="button" aria-expanded="true" aria-controls="info" aria-label="Mostra o nascondi la descrizione">
+        <button class="info-btn" id="infoBtn" type="button" aria-expanded="false" aria-controls="panel" aria-label="Mostra o nascondi la scheda informativa">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>
+          <span>Info</span>
         </button>
       </div>
     </div>
@@ -333,62 +483,86 @@
     </div>
   </header>
 
-  <section class="info" id="info" data-open="true" aria-label="Descrizione della tavola">
-    <div class="info-inner">
-      <p id="infoText"></p>
-      <button class="info-close" id="infoClose" type="button">Nascondi</button>
-    </div>
-  </section>
+  <div class="workspace">
 
-  <main id="stage">
-    <div class="overlay" id="overlay" role="status">
-      <div class="spinner" aria-hidden="true"></div>
-      <div class="msg">Caricamento cartografia…</div>
-      <div class="err" id="errText">La mappa sta impiegando più tempo del previsto. Controlla la connessione e riprova.</div>
-      <div class="actions">
-        <button class="btn" id="retry" type="button">Riprova</button>
-        <a class="btn alt" id="openTab" href="#" target="_blank" rel="noopener">Apri in una nuova scheda</a>
+    <aside class="panel" id="panel" data-open="false" data-state="idle" aria-label="Scheda informativa della tavola">
+      <div class="panel-inner">
+        <div class="panel-bar">
+          <div class="panel-title" id="panelTitle">Scheda informativa</div>
+          <div class="zoom" role="group" aria-label="Zoom della scheda">
+            <button id="zOut" type="button" aria-label="Riduci">−</button>
+            <button id="zReset" class="pct" type="button" aria-label="Ripristina zoom">100%</button>
+            <button id="zIn" type="button" aria-label="Ingrandisci">+</button>
+          </div>
+          <button class="panel-close" id="panelClose" type="button">✕ Chiudi</button>
+        </div>
+        <div class="panel-scroll" id="scroller">
+          <img id="infoImg" alt="" decoding="async" draggable="false">
+          <div class="panel-msg" id="panelMsg" role="status">
+            <div class="spinner" aria-hidden="true"></div>
+            <div id="panelMsgText">Caricamento scheda…</div>
+          </div>
+        </div>
       </div>
-    </div>
-    <noscript><p style="padding:24px">Per visualizzare le mappe interattive è necessario abilitare JavaScript.</p></noscript>
-  </main>
+    </aside>
 
+    <main id="stage">
+      <div class="overlay" id="overlay" role="status">
+        <div class="spinner" aria-hidden="true"></div>
+        <div class="msg">Caricamento cartografia…</div>
+        <div class="err" id="errText">La mappa sta impiegando più tempo del previsto. Controlla la connessione e riprova.</div>
+        <div class="actions">
+          <button class="btn" id="retry" type="button">Riprova</button>
+          <a class="btn alt" id="openTab" href="#" target="_blank" rel="noopener">Apri in una nuova scheda</a>
+        </div>
+      </div>
+      <noscript><p style="padding:24px">Per visualizzare le mappe interattive è necessario abilitare JavaScript.</p></noscript>
+    </main>
+
+  </div>
 </div>
+<div class="scrim" id="scrim" data-open="false"></div>
 
 <script>
 (function () {
   "use strict";
 
   // Ordine di presentazione: le tavole corrispondono alle slide indicate.
+  // Ogni cartella contiene index.html (mappa) e info.png (scheda informativa).
   var TAVOLE = [
-    { n: 1, path: "mappe/mappa1/index.html", titolo: "Contesto macroregionale",
+    { n: 1, dir: "mappe/mappa1/", titolo: "Contesto macroregionale",
       desc: "Contesto macroregionale e corridoi alpini: Alpino interno, Nordalpino, Pedemontano." },
-    { n: 2, path: "mappe/mappa2/index.html", titolo: "Progetti pilota",
+    { n: 2, dir: "mappe/mappa2/", titolo: "Progetti pilota",
       desc: "Infrastrutture di trasporto, poli della conoscenza e flussi multimodali transfrontalieri." },
-    { n: 3, path: "mappe/mappa3/index.html", titolo: "Zoom-in Gordona (IT)",
+    { n: 3, dir: "mappe/mappa3/", titolo: "Zoom-in Gordona (IT)",
       desc: "Dettaglio locale Gordona (IT): terminale Autoverlad, datacenter interrato e previsioni PTCP." },
-    { n: 4, path: "mappe/mappa4/index.html", titolo: "Zoom-in Lostallo (CH)",
+    { n: 4, dir: "mappe/mappa4/", titolo: "Zoom-in Lostallo (CH)",
       desc: "Dettaglio locale Lostallo (CH): terminale a Cabbiolo, svincolo A13 e datacenter interrato." },
-    { n: 5, path: "mappe/mappa5/index.html", titolo: "Scenario di riqualificazione",
+    { n: 5, dir: "mappe/mappa5/", titolo: "Scenario di riqualificazione",
       desc: "Confronto Lostallo – Gordona: scenario di riqualificazione transfrontaliera." },
-    { n: 6, path: "mappe/mappa6/index.html", titolo: "Trasporto pubblico",
+    { n: 6, dir: "mappe/mappa6/", titolo: "Trasporto pubblico",
       desc: "Scenario di progetto del trasporto pubblico, servizi alla persona e poli produttivi." },
-    { n: 7, path: "mappe/mappa7/index.html", titolo: "Corridoi verdi",
+    { n: 7, dir: "mappe/mappa7/", titolo: "Corridoi verdi",
       desc: "Integrazione del progetto con i corridoi verdi: rete ecologica, sentieri e piste ciclabili." }
   ];
 
   var LOAD_TIMEOUT_MS = 25000;
+  var ZOOM_MIN = 1, ZOOM_MAX = 5, ZOOM_STEP = 0.5;
 
   var $ = function (id) { return document.getElementById(id); };
-  var picker = $("picker"), prevBtn = $("prev"), nextBtn = $("next");
-  var counter = $("counter"), info = $("info"), infoText = $("infoText");
-  var infoToggle = $("infoToggle"), infoClose = $("infoClose");
-  var stage = $("stage"), overlay = $("overlay");
-  var retryBtn = $("retry"), openTab = $("openTab");
+  var app = $("app"), picker = $("picker"), prevBtn = $("prev"), nextBtn = $("next");
+  var counter = $("counter"), infoBtn = $("infoBtn");
+  var stage = $("stage"), overlay = $("overlay"), retryBtn = $("retry"), openTab = $("openTab");
+  var panel = $("panel"), panelTitle = $("panelTitle"), panelClose = $("panelClose"), scrim = $("scrim");
+  var scroller = $("scroller"), infoImg = $("infoImg"), panelMsgText = $("panelMsgText");
+  var zIn = $("zIn"), zOut = $("zOut"), zReset = $("zReset");
+  var mqDesktop = window.matchMedia("(min-width: 769px)");
 
   var current = -1, frame = null, timer = null;
+  var panelOpen = mqDesktop.matches;     // desktop: aperta; mobile: chiusa
+  var infoLoadedFor = -1, infoTok = 0, zoom = 1;
 
-  // Selettore
+  // ---------- Selettore ----------
   TAVOLE.forEach(function (t, i) {
     var o = document.createElement("option");
     o.value = String(i);
@@ -396,13 +570,15 @@
     picker.appendChild(o);
   });
 
+  // ---------- Mappa (iframe) ----------
   function setOverlay(state) {          // "loading" | "error" | "off"
     overlay.hidden = state === "off";
     overlay.classList.toggle("error", state === "error");
   }
 
   // Forza la mappa interna (qgis2web: Leaflet o OpenLayers) a ricalcolare
-  // la propria dimensione, così occupa tutta la larghezza dell'iframe.
+  // la propria dimensione, cosi' occupa tutto lo spazio dell'iframe e i
+  // controlli (es. selettore layer) restano ancorati ai bordi.
   var FIT_CSS =
     "html,body{width:100%!important;max-width:none!important;height:100%!important;margin:0!important;padding:0!important;overflow:hidden}" +
     "#map{width:100%!important;max-width:none!important;height:100%!important;margin:0!important;padding:0!important}";
@@ -423,25 +599,35 @@
       var m = w.map;
       if (m && typeof m.invalidateSize === "function") m.invalidateSize({ animate: false }); // Leaflet
       else if (m && typeof m.updateSize === "function") m.updateSize();                      // OpenLayers
-    } catch (e) { /* iframe non accessibile (es. file://): il CSS dell'iframe resta comunque al 100% */ }
+    } catch (e) { /* iframe non accessibile (es. file://) */ }
   }
 
   function fitSoon(f) {
     fitFrame(f);
     [150, 500, 1200].forEach(function (ms) {
-      setTimeout(function () { if (frame === (f || frame)) fitFrame(f); }, ms);
+      setTimeout(function () { if (!f || frame === f) fitFrame(f); }, ms);
     });
+  }
+
+  // dopo l'apertura/chiusura del pannello: ricalcola subito e a fine transizione
+  function fitAfterLayout() {
+    requestAnimationFrame(function () { fitFrame(); });
+    setTimeout(fitFrame, 120);
+    setTimeout(fitFrame, 300);
   }
 
   var resizeTimer = null;
   function onViewportChange() {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { fitFrame(); }, 120);
+    resizeTimer = setTimeout(function () { fitFrame(); }, 100);
   }
   window.addEventListener("resize", onViewportChange);
   window.addEventListener("orientationchange", onViewportChange);
   if (window.visualViewport) window.visualViewport.addEventListener("resize", onViewportChange);
   if (window.ResizeObserver) new ResizeObserver(onViewportChange).observe(stage);
+  panel.addEventListener("transitionend", function (e) {
+    if (e.propertyName === "width") fitFrame();
+  });
 
   function destroyFrame() {
     clearTimeout(timer);
@@ -456,7 +642,8 @@
   function loadFrame(i) {
     destroyFrame();
     setOverlay("loading");
-    openTab.href = TAVOLE[i].path;
+    var url = TAVOLE[i].dir + "index.html";
+    openTab.href = url;
 
     var f = document.createElement("iframe");
     f.title = "Tavola " + TAVOLE[i].n + " – " + TAVOLE[i].titolo;
@@ -469,13 +656,115 @@
     };
     frame = f;
     stage.appendChild(f);
-    f.src = TAVOLE[i].path;             // l'unico iframe caricato è quello selezionato
+    f.src = url;                        // l'unico iframe caricato è quello selezionato
 
     timer = setTimeout(function () {
       if (frame === f && !f.classList.contains("ready")) setOverlay("error");
     }, LOAD_TIMEOUT_MS);
   }
 
+  // ---------- Scheda informativa (info.png) ----------
+  function setPanelState(state, text) {  // "idle" | "loading" | "ready" | "error"
+    panel.dataset.state = state;
+    if (text) panelMsgText.textContent = text;
+  }
+
+  function resetZoom() {
+    zoom = 1;
+    infoImg.style.width = "100%";
+    scroller.scrollLeft = 0;
+    scroller.scrollTop = 0;
+    updateZoomUi();
+  }
+
+  function updateZoomUi() {
+    zReset.textContent = Math.round(zoom * 100) + "%";
+    zOut.disabled = zoom <= ZOOM_MIN + 0.001;
+    zIn.disabled = zoom >= ZOOM_MAX - 0.001;
+  }
+
+  // Zoom mantenendo fermo il punto (cx, cy) sotto le dita/al centro
+  function applyZoom(z, cx, cy) {
+    z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+    if (Math.abs(z - zoom) < 0.001) return;
+    var oldW = infoImg.offsetWidth, oldH = infoImg.offsetHeight;
+    if (!oldW || !oldH) return;
+    var fx = (scroller.scrollLeft + cx) / oldW;
+    var fy = (scroller.scrollTop + cy) / oldH;
+    zoom = z;
+    infoImg.style.width = (z * 100) + "%";
+    scroller.scrollLeft = fx * infoImg.offsetWidth - cx;
+    scroller.scrollTop = fy * infoImg.offsetHeight - cy;
+    updateZoomUi();
+  }
+
+  function zoomBy(delta) {
+    applyZoom(zoom + delta, scroller.clientWidth / 2, scroller.clientHeight / 2);
+  }
+
+  // Aggiorna l'immagine solo quando il pannello è visibile (risparmia rete su mobile)
+  function syncInfo() {
+    var t = TAVOLE[current];
+    panelTitle.innerHTML = "";
+    panelTitle.appendChild(document.createTextNode("Tavola " + t.n));
+    var sub = document.createElement("span");
+    sub.className = "sub";
+    sub.textContent = " – " + t.titolo;
+    panelTitle.appendChild(sub);
+    if (!panelOpen || infoLoadedFor === current) return;
+    infoLoadedFor = current;
+    var tok = ++infoTok;
+    resetZoom();
+    setPanelState("loading", "Caricamento scheda…");
+    infoImg.onload = function () {
+      if (tok !== infoTok) return;
+      setPanelState("ready");
+    };
+    infoImg.onerror = function () {
+      if (tok !== infoTok) return;
+      infoLoadedFor = -1;               // alla prossima apertura riprova
+      setPanelState("error", "Scheda informativa non disponibile per questa tavola");
+    };
+    infoImg.alt = "Scheda informativa – Tavola " + t.n + ": " + t.desc;
+    infoImg.src = t.dir + "info.png";
+  }
+
+  function setPanelOpen(open, opts) {
+    panelOpen = open;
+    panel.dataset.open = open ? "true" : "false";
+    scrim.dataset.open = (open && !mqDesktop.matches) ? "true" : "false";
+    infoBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    panel.setAttribute("aria-hidden", open ? "false" : "true");
+    if ("inert" in panel) panel.inert = !open;
+    if (current >= 0) syncInfo();
+    fitAfterLayout();
+    if (opts && opts.focus && !mqDesktop.matches) {
+      if (open) panelClose.focus(); else infoBtn.focus();
+    }
+  }
+
+  // Pinch-to-zoom con due dita (il browser non lo gestisce: touch-action: pan-x pan-y)
+  var pinch = null;
+  function touchDist(t) {
+    var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  scroller.addEventListener("touchstart", function (e) {
+    if (e.touches.length === 2) pinch = { d: touchDist(e.touches) || 1, z: zoom };
+  }, { passive: true });
+  scroller.addEventListener("touchmove", function (e) {
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    var r = scroller.getBoundingClientRect();
+    var cx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left;
+    var cy = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
+    applyZoom(pinch.z * touchDist(e.touches) / pinch.d, cx, cy);
+  }, { passive: false });
+  function endPinch(e) { if (e.touches.length < 2) pinch = null; }
+  scroller.addEventListener("touchend", endPinch, { passive: true });
+  scroller.addEventListener("touchcancel", endPinch, { passive: true });
+
+  // ---------- Navigazione tra le tavole ----------
   function show(i, opts) {
     i = Math.max(0, Math.min(TAVOLE.length - 1, i));
     if (i === current && !(opts && opts.force)) return;
@@ -483,15 +772,11 @@
     var t = TAVOLE[i];
     picker.value = String(i);
     counter.textContent = t.n + " / " + TAVOLE.length;
-    infoText.innerHTML = "";
-    var b = document.createElement("strong");
-    b.textContent = "Tavola " + t.n + ". ";
-    infoText.appendChild(b);
-    infoText.appendChild(document.createTextNode(t.desc));
     prevBtn.disabled = i === 0;
     nextBtn.disabled = i === TAVOLE.length - 1;
     try { history.replaceState(null, "", "#tavola-" + t.n); } catch (e) {}
     loadFrame(i);
+    syncInfo();
   }
 
   function fromHash() {
@@ -500,27 +785,42 @@
     return (n >= 1 && n <= TAVOLE.length) ? n - 1 : 0;
   }
 
-  function setInfo(open) {
-    info.dataset.open = open ? "true" : "false";
-    infoToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    if (!open) { infoClose.tabIndex = -1; } else { infoClose.removeAttribute("tabindex"); }
-  }
-
+  // ---------- Eventi ----------
   picker.addEventListener("change", function () { show(parseInt(picker.value, 10)); });
   prevBtn.addEventListener("click", function () { show(current - 1); });
   nextBtn.addEventListener("click", function () { show(current + 1); });
   retryBtn.addEventListener("click", function () { show(current, { force: true }); });
-  infoToggle.addEventListener("click", function () { setInfo(info.dataset.open !== "true"); });
-  infoClose.addEventListener("click", function () { setInfo(false); });
+  infoBtn.addEventListener("click", function () { setPanelOpen(!panelOpen, { focus: true }); });
+  panelClose.addEventListener("click", function () { setPanelOpen(false, { focus: true }); });
+  scrim.addEventListener("click", function () { setPanelOpen(false, { focus: true }); });
+  zIn.addEventListener("click", function () { zoomBy(ZOOM_STEP); });
+  zOut.addEventListener("click", function () { zoomBy(-ZOOM_STEP); });
+  zReset.addEventListener("click", resetZoom);
   window.addEventListener("hashchange", function () { show(fromHash()); });
 
+  // Passaggio verticale <-> orizzontale: ripristina lo stato predefinito della modalità
+  function onModeChange() {
+    resetZoom();
+    setPanelOpen(mqDesktop.matches);
+  }
+  if (mqDesktop.addEventListener) mqDesktop.addEventListener("change", onModeChange);
+  else if (mqDesktop.addListener) mqDesktop.addListener(onModeChange);
+
   document.addEventListener("keydown", function (e) {
-    if (e.target === picker || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "Escape" && panelOpen && !mqDesktop.matches) { setPanelOpen(false, { focus: true }); return; }
+    if (e.target === picker || panel.contains(e.target)) return;
     if (e.key === "ArrowLeft") show(current - 1);
     if (e.key === "ArrowRight") show(current + 1);
   });
 
+  // ---------- Avvio ----------
+  updateZoomUi();
   show(fromHash());
+  setPanelOpen(panelOpen);
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () { app.classList.remove("no-anim"); });
+  });
 })();
 </script>
 </body>
