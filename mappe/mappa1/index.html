@@ -12,9 +12,11 @@
         <link rel="stylesheet" href="css/fontawesome-all.min.css">
         <link rel="stylesheet" href="css/leaflet.photon.css">
         <style>
-        #map {
-            width: 1310px;
-            height: 954px;
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
         }
         </style>
         <title>Rete Datacenter Alpini: Progetto Valchiavenna e Sviluppi Futuri</title>
@@ -59,8 +61,8 @@
         <script src="data/Etichettecartaprincipale_22.js"></script>
         <script>
         var map = L.map('map', {
-            zoomControl:false, maxZoom:28, minZoom:1
-        }).fitBounds([[44.79880082380344,5.324898711877034],[48.44027262118768,12.636183309333495]]);
+            zoomControl:false, maxZoom:16, minZoom:6
+        })
         var hash = new L.Hash(map);
         map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
         var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
@@ -141,6 +143,9 @@
         }).addTo(map);
         var bounds_group = new L.featureGroup([]);
         function setBounds() {
+            if (bounds_group.getLayers().length) {
+                map.fitBounds(bounds_group.getBounds());
+            }
         }
         function pop_Arearacchiusadallamagliadeidatacenter_0(feature, layer) {
             var popupContent = '<table>\
@@ -1578,6 +1583,6 @@
         map.on("layerremove", function(){
             resetLabels([layer_RiquadrodidettaglioA_7,layer_NomidiriferimentoriquadroAsolotesto_19,layer_Nomidiriferimentocartaprincipalesolotesto_20,layer_EtichetteriquadroA_21,layer_Etichettecartaprincipale_22]);
         });
-        </script>
+        </script>        
     </body>
 </html>
