@@ -1,0 +1,10 @@
+{
+"type": "FeatureCollection",
+"name": "datacenter_diffuso_nodi_gordona_e_lostallo_scenario",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{"type":"Feature","properties":{"fid":9,"nome":"Datacenter diffuso – nodo Gordona","etichetta":"DC diffuso · nodo Gordona","tipologia":"datacenter diffuso (nodo di sistema distribuito)","operatore":"—","indirizzo":"sbocco Autoverlad","comune":"Gordona","paese":"IT","fonte":"scenario di progetto","precisione":"nodo di progetto, posizione schematica allo sbocco dell'Autoverlad","x_reale":4272876.6844999921,"y_reale":2575354.5763816657,"quad":5,"gruppo":"D"},"geometry":{"type":"Point","coordinates":[9.60184,46.27754]}},
+{"type":"Feature","properties":{"fid":10,"nome":"Datacenter diffuso – nodo Lostallo","etichetta":"DC diffuso · nodo Lostallo","tipologia":"datacenter diffuso (nodo di sistema distribuito)","operatore":"—","indirizzo":"sbocco Autoverlad","comune":"Lostallo","paese":"CH","fonte":"scenario di progetto","precisione":"nodo di progetto, posizione schematica allo sbocco dell'Autoverlad","x_reale":4259332.0120317023,"y_reale":2577701.8170658997,"quad":5,"gruppo":"D"},"geometry":{"type":"Point","coordinates":[9.44352,46.42857]}}
+]
+}
