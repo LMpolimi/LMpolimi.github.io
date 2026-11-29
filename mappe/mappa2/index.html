@@ -10,7 +10,6 @@
     body { margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     #map { position: absolute; top: 0; bottom: 0; width: 100%; }
     
-    /* Pannello Legenda / Controllo Layer */
     #layer-panel {
       position: absolute;
       top: 12px;
@@ -30,7 +29,6 @@
     .layer-item input { margin-right: 8px; cursor: pointer; }
     .color-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: 8px; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.2); }
     
-    /* Stile Popup */
     .maplibregl-popup-content { padding: 12px; max-width: 280px; font-size: 12px; }
     .popup-table { width: 100%; border-collapse: collapse; }
     .popup-table td { padding: 3px 4px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
@@ -47,22 +45,15 @@
 
 <script>
   const layersConfig = new Array(
-    // --- SFONDI E CONFINI ---
     { file: 'confine_di_stato.geojson', name: 'Confini di Stato', type: 'line', color: '#64748b', width: 1.5, visible: true },
     { file: 'confini_cantonali_regionali_l_nder.geojson', name: 'Confini regionali / Länder', type: 'line', color: '#94a3b8', width: 0.8, dash: new Array(2, 2), visible: true },
     { file: 'fiumi_principali.geojson', name: 'Fiumi principali', type: 'line', color: '#38bdf8', width: 1.2, visible: true },
-    
-    // --- INFRASTRUTTURE E FLUSSI ---
     { file: 'potenziali_corridoi_ovest-est.geojson', name: 'Potenziali corridoi Ovest-Est', type: 'line', color: '#f59e0b', width: 3.5, dash: new Array(4, 2), visible: true },
     { file: 'flussi_multimodali_schematici_qualitativi.geojson', name: 'Flussi multimodali', type: 'line', color: '#3b82f6', width: 3, visible: true },
     { file: 'autoverlad_gordona_lostallo.geojson', name: 'Autoverlad Gordona-Lostallo', type: 'line', color: '#8b5cf6', width: 3.5, visible: true },
     { file: 'passi_alpini.geojson', name: 'Passi alpini', type: 'circle', color: '#d97706', radius: 5, visible: true },
-
-    // --- AREA DI PROGETTO ---
     { file: 'area_di_progetto.geojson', name: 'Area di progetto', type: 'fill', color: '#ef4444', opacity: 0.18, visible: true },
     { file: 'area_di_progetto_contorno_ed_etichetta.geojson', name: 'Contorno area progetto', type: 'line', color: '#dc2626', width: 2.5, visible: true },
-
-    // --- POLI, DATACENTER E NODI ---
     { file: 'poli_industriali.geojson', name: 'Poli industriali', type: 'circle', color: '#6366f1', radius: 5.5, visible: true },
     { file: 'poli_macroregionali_numerati.geojson', name: 'Poli macroregionali', type: 'circle', color: '#ec4899', radius: 6.5, visible: true },
     { file: 'datacenter_diffuso_nodi_gordona_e_lostallo_scenario.geojson', name: 'Datacenter diffuso (scenario)', type: 'circle', color: '#10b981', radius: 7, visible: true },
@@ -124,7 +115,6 @@
       map.addLayer(layerDef);
       interactiveLayerIds.push(layerId);
 
-      // Crea la voce nella legenda
       const item = document.createElement('label');
       item.className = 'layer-item';
       item.innerHTML = `
@@ -139,7 +129,6 @@
       });
     });
 
-    // Popup automatico al clic su qualsiasi elemento
     map.on('click', (e) => {
       const features = map.queryRenderedFeatures(e.point, { layers: interactiveLayerIds });
       if (!features.length) return;
@@ -168,7 +157,6 @@
         .addTo(map);
     });
 
-    // Cambia cursore sui layer cliccabili
     interactiveLayerIds.forEach(id => {
       map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer');
       map.on('mouseleave', id, () => map.getCanvas().style.cursor = '');
