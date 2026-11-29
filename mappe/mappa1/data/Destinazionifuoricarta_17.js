@@ -1,0 +1,1 @@
+var json_Destinazionifuoricarta_17 = {"type":"FeatureCollection","name":"Destinazionifuoricarta_17","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"fid":"1","nome":"Wien","testo":"Wien  ca. 100 km","rot":0.0},"geometry":{"type":"Point","coordinates":[14.98,48.205]}}]}
