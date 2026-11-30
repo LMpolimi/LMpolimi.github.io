@@ -3,824 +3,357 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#134E5E">
-<title>SADLE – Mappe Interattive</title>
+<meta name="theme-color" content="#FFFFFF">
+<meta name="description" content="SADLE – Sub-Alp Data Link Express. Politecnico di Milano, Ingegneria per l’Ambiente e il Territorio. Consulta le tavole del progetto.">
+<title>SADLE – Sub-Alp Data Link Express</title>
 <style>
   :root {
     --primary: #134E5E;
     --primary-dark: #0F3D4C;
     --accent: #4E9A51;
-    --accent-dark: #2E7D32;
+    --accent-light: #78B87A;
+    --blue: #2B7A9B;
     --bg: #F4F7F6;
     --text: #12262D;
-    --muted: #4A6169;
-    --on-primary: #FFFFFF;
-    --line: #D5DEDC;
-    --panel-w: clamp(340px, 28vw, 420px);
+    --inset: clamp(18px, 5.6vw, 92px);
     --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
 
   *, *::before, *::after { box-sizing: border-box; }
 
-  html, body {
-    display: block;
-    width: 100%;
-    max-width: none;
-    height: 100%;
+  html {
     margin: 0;
-    padding: 0;
-    overflow: hidden;
-    overscroll-behavior: none;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font);
+    background: var(--primary);   /* colore dietro la fascia inferiore in caso di overscroll */
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
   }
-
-  .app {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    max-width: none;
+  body {
     margin: 0;
-    height: 100vh;
-    height: 100dvh;
-    padding: 0 0 env(safe-area-inset-bottom, 0px);
-  }
-  /* evita l'animazione del pannello al primo disegno della pagina */
-  .app.no-anim .panel, .app.no-anim .scrim { transition: none !important; }
-
-  /* ---------- Header ---------- */
-  header {
-    flex: none;
-    background: var(--primary);
-    color: var(--on-primary);
-    padding: calc(env(safe-area-inset-top, 0px) + 8px) calc(env(safe-area-inset-right, 0px) + 10px) 10px calc(env(safe-area-inset-left, 0px) + 10px);
-    border-bottom: 3px solid var(--accent);
-  }
-  .top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  h1 {
-    margin: 0;
-    min-width: 0;
-    font-size: 1.05rem;
-    font-weight: 700;
-    letter-spacing: .01em;
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  h1 span { font-weight: 500; opacity: .85; }
-  .counter {
-    flex: none;
-    font-size: .8rem;
-    font-weight: 600;
-    padding: 3px 9px;
-    border-radius: 99px;
-    background: rgba(255,255,255,.14);
-    font-variant-numeric: tabular-nums;
-  }
-  .top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
-
-  .controls {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 8px;
-  }
-
-  button, select {
-    font-family: inherit;
-    min-height: 46px;
-    border-radius: 10px;
-    border: 0;
-    margin: 0;
-  }
-  button:focus-visible, select:focus-visible, a:focus-visible {
-    outline: 3px solid #BFE3C1;
-    outline-offset: 2px;
-  }
-
-  .nav {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    min-width: 46px;
-    padding: 0 12px;
-    font-size: .95rem;
-    font-weight: 600;
-    color: var(--on-primary);
-    background: rgba(255,255,255,.12);
-    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35);
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  .nav svg { width: 18px; height: 18px; flex: none; }
-  .nav .lbl { display: none; }
-  .nav:active { background: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
-  .nav:disabled { opacity: .4; cursor: default; }
-  .nav:disabled:active { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
-
-  .select-wrap { position: relative; min-width: 0; }
-  select {
-    width: 100%;
-    padding: 0 38px 0 14px;
-    font-size: 16px; /* evita lo zoom automatico su iOS */
-    font-weight: 600;
+    font-family: var(--font);
     color: var(--text);
     background: #fff;
-    appearance: none;
-    -webkit-appearance: none;
-    text-overflow: ellipsis;
-    cursor: pointer;
-  }
-  .select-wrap::after {
-    content: "";
-    position: absolute;
-    right: 15px;
-    top: 50%;
-    width: 8px;
-    height: 8px;
-    margin-top: -6px;
-    border-right: 2.5px solid var(--accent-dark);
-    border-bottom: 2.5px solid var(--accent-dark);
-    transform: rotate(45deg);
-    pointer-events: none;
   }
 
-  /* Pulsante Info: evidenziato quando la scheda è aperta */
-  .info-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 36px;
-    padding: 0 13px 0 10px;
-    font-size: .9rem;
-    font-weight: 700;
-    color: var(--on-primary);
-    background: rgba(255,255,255,.12);
-    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.5);
-    border-radius: 99px;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: background .15s ease, box-shadow .15s ease;
-  }
-  .info-btn svg { width: 19px; height: 19px; flex: none; }
-  .info-btn[aria-expanded="true"] {
-    background: var(--accent-dark);
-    box-shadow: inset 0 0 0 2px #fff, 0 0 0 3px rgba(78,154,81,.55);
-  }
-
-  /* ---------- Area di lavoro: scheda info + mappa ---------- */
-  .workspace {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: row;
-    align-items: stretch;
-    width: 100%;
-    max-width: none;
-    min-height: 0;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-  }
-
-  main {
-    display: block;
+  .page {
     position: relative;
-    flex: 1 1 0;
-    align-self: stretch;
-    width: auto;
-    min-width: 0;
-    max-width: none;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    background: var(--bg);
-  }
-  main iframe {
-    display: block;
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    border: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
     background: #fff;
-    opacity: 0;
-    transition: opacity .25s ease;
   }
-  main iframe.ready { opacity: 1; }
 
-  .overlay {
+  /* Curve di livello (generate da JavaScript) */
+  .topo {
     position: absolute;
     inset: 0;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    padding: 24px;
-    text-align: center;
-    background: var(--bg);
-    color: var(--primary);
-    font-weight: 600;
-  }
-  .overlay[hidden] { display: none; }
-  .spinner {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 4px solid #CFE3D1;
-    border-top-color: var(--accent);
-    animation: spin .9s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .overlay .err { display: none; max-width: 22rem; color: var(--text); font-weight: 500; line-height: 1.45; }
-  .overlay .actions { display: none; gap: 10px; flex-wrap: wrap; justify-content: center; }
-  .overlay.error .spinner, .overlay.error .msg { display: none; }
-  .overlay.error .err { display: block; }
-  .overlay.error .actions { display: flex; }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 18px;
-    font-size: .95rem;
-    font-weight: 600;
-    text-decoration: none;
-    color: #fff;
-    background: var(--accent-dark);
-    border-radius: 10px;
-    min-height: 46px;
-    cursor: pointer;
-  }
-  .btn.alt { background: transparent; color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
-
-  /* ---------- Pannello scheda informativa (info.png) ---------- */
-  .panel {
-    background: #fff;
-    color: var(--text);
-    overflow: hidden;
-  }
-  .panel-inner {
-    display: flex;
-    flex-direction: column;
+    width: 100%;
     height: 100%;
-    width: var(--panel-w);
+    z-index: 0;
+    pointer-events: none;
   }
-  .panel-bar {
-    flex: none;
+  .topo path {
+    fill: none;
+    stroke: var(--primary);
+    stroke-opacity: .075;
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- Intestazione istituzionale ---------- */
+  .inst {
+    position: relative;
+    z-index: 1;
     display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 48px;
-    padding: 6px 10px 6px 14px;
-    background: #fff;
-    border-bottom: 1px solid var(--line);
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px 24px;
+    margin: 0 var(--inset);
+    padding: calc(env(safe-area-inset-top, 0px) + clamp(14px, 2.8vh, 32px)) 0 clamp(10px, 1.8vh, 16px);
+    border-bottom: 2px solid var(--accent);
   }
-  .panel-title {
-    flex: 1;
-    min-width: 0;
-    font-size: .88rem;
-    font-weight: 700;
+  .inst .uni {
+    margin: 0;
+    font-size: clamp(.82rem, 1.5vw, 1.12rem);
+    font-weight: 800;
+    letter-spacing: .14em;
+    line-height: 1.25;
     color: var(--primary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    text-transform: uppercase;
   }
-  @media (max-width: 768px) { .panel-title .sub { display: none; } }
-  .zoom, .panel-close { display: none; }
-  .zoom { align-items: center; gap: 4px; }
-  .zoom button {
-    min-width: 40px;
-    min-height: 40px;
-    padding: 0 8px;
-    font-size: 1.15rem;
+  .inst .dept {
+    margin: 3px 0 0;
+    font-size: clamp(.86rem, 1.35vw, 1.02rem);
+    color: #3E5C66;
+    line-height: 1.35;
+  }
+  .inst .date {
+    margin: 0;
+    flex: none;
+    font-size: clamp(.95rem, 1.6vw, 1.2rem);
     font-weight: 700;
+    color: var(--blue);
+    white-space: nowrap;
+  }
+
+  /* ---------- Hero: logo + accessi ---------- */
+  .hero {
+    position: relative;
+    z-index: 2;               /* logo e pulsanti sempre sopra il paesaggio */
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(14px, 2.6vh, 32px) 18px clamp(16px, 3vh, 34px);
+    text-align: center;
+  }
+  .logo {
+    display: block;
+    width: clamp(190px, min(32vw, 36vh), 380px);
+    height: auto;
+    margin: 0 auto;
+  }
+  .wordmark[hidden] { display: none; }
+  .wordmark b {
+    display: block;
+    font-size: clamp(3.6rem, 12vw, 6.4rem);
+    font-weight: 900;
+    letter-spacing: .02em;
     line-height: 1;
     color: var(--primary);
-    background: var(--bg);
-    box-shadow: inset 0 0 0 1.5px var(--line);
-    cursor: pointer;
-    touch-action: manipulation;
   }
-  .zoom button.pct { min-width: 56px; font-size: .8rem; font-variant-numeric: tabular-nums; }
-  .zoom button:disabled { opacity: .4; }
-  .panel-close {
-    min-height: 40px;
-    padding: 0 14px;
-    font-size: .88rem;
-    font-weight: 700;
-    color: #fff;
-    background: var(--accent-dark);
-    cursor: pointer;
-    touch-action: manipulation;
-    white-space: nowrap;
+  .wordmark span {
+    display: block;
+    margin-top: 6px;
+    font-size: clamp(.8rem, 2vw, 1.15rem);
+    font-weight: 800;
+    letter-spacing: .04em;
+    color: var(--primary);
   }
 
-  .panel-scroll {
-    position: relative;
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-x pan-y;   /* il pinch è gestito da JavaScript */
-    background: #fff;
+  .cta-wrap {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    width: min(100%, 420px);
+    margin-top: clamp(16px, 3vh, 30px);
   }
-  .panel-scroll img {
-    display: none;
-    width: 100%;
-    max-width: none;
-    height: auto;
-    margin: 0;
-    padding: 0;
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-user-drag: none;
-  }
-  .panel[data-state="ready"] .panel-scroll img { display: block; }
-
-  .panel-msg {
-    display: none;
-    flex-direction: column;
+  .cta {
+    display: flex;
     align-items: center;
+    justify-content: center;
     gap: 12px;
-    padding: 36px 24px;
-    text-align: center;
-    font-size: .9rem;
-    line-height: 1.45;
-    color: var(--muted);
+    min-height: 58px;
+    padding: 0 22px;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 1.2rem;        /* testo grande e in grassetto: contrasto adeguato anche sul verde */
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 6px 16px rgba(15,61,76,.22);
+    transition: transform .15s ease, box-shadow .15s ease;
+    touch-action: manipulation;
   }
-  .panel[data-state="loading"] .panel-msg,
-  .panel[data-state="error"] .panel-msg { display: flex; }
-  .panel-msg .spinner { width: 30px; height: 30px; border-width: 3px; }
-  .panel[data-state="error"] .panel-msg .spinner { display: none; }
+  .cta svg { width: 26px; height: 26px; flex: none; }
+  .cta.primary { background: var(--primary); }
+  .cta.secondary { background: var(--accent); }
+  .cta:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(15,61,76,.28); }
+  .cta:active { transform: translateY(0); box-shadow: 0 3px 8px rgba(15,61,76,.25); }
+  .cta:focus-visible { outline: 3px solid var(--primary-dark); outline-offset: 3px; }
+  .cta.secondary:focus-visible { outline-color: var(--accent); }
 
-  .scrim { display: none; }
-
-  /* Desktop / orizzontale: sidebar a sinistra, aperta di default */
-  @media (min-width: 769px) {
-    .panel {
-      flex: none;
-      width: var(--panel-w);
-      border-right: 1px solid var(--line);
-      box-shadow: 2px 0 10px rgba(15,61,76,.08);
-      transition: width .22s ease, visibility 0s;
-      visibility: visible;
-    }
-    .panel[data-open="false"] {
-      width: 0;
-      border-right-width: 0;
-      box-shadow: none;
-      visibility: hidden;
-      transition: width .22s ease, visibility 0s .22s;
-    }
+  /* ---------- Montagne e fascia inferiore ---------- */
+  .mountains {
+    position: relative;
+    z-index: 0;               /* sfondo decorativo: dietro hero e CTA */
+    display: block;
+    width: 100%;
+    height: clamp(100px, 12vw, 170px);
+    margin-bottom: -1px;
+    pointer-events: none;     /* non intercetta mai click o tap */
   }
-
-  /* Mobile / verticale: drawer in sovraimpressione, chiuso di default */
-  @media (max-width: 768px) {
-    .panel {
-      position: fixed;
-      z-index: 30;
-      left: 4vw;
-      width: 92vw;
-      top: calc(env(safe-area-inset-top, 0px) + 3vh);
-      top: calc(env(safe-area-inset-top, 0px) + 3dvh);
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 2vh);
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 2dvh);
-      border-radius: 18px;
-      box-shadow: 0 14px 44px rgba(0,0,0,.4);
-      transform: translateY(108%);
-      visibility: hidden;
-      transition: transform .25s ease, visibility 0s .25s;
-    }
-    .panel[data-open="true"] {
-      transform: none;
-      visibility: visible;
-      transition: transform .25s ease, visibility 0s;
-    }
-    .panel-inner { width: 100%; }
-    .panel-bar { border-radius: 18px 18px 0 0; }
-    .panel-scroll { border-radius: 0 0 18px 18px; }
-    .zoom { display: flex; }
-    .panel-close { display: inline-flex; align-items: center; }
-    .scrim {
-      display: block;
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      background: rgba(15,61,76,.55);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .25s ease;
-    }
-    .scrim[data-open="true"] { opacity: 1; pointer-events: auto; }
-  }
-  @media (max-width: 400px) {
-    h1 { font-size: .98rem; }
-    .panel-bar { padding-left: 10px; }
-    .panel-title { font-size: .8rem; }
-  }
-
-  /* ---------- Schermi più larghi ---------- */
-  @media (min-width: 440px) {
-    .nav .lbl { display: inline; }
-    .nav { padding: 0 14px 0 10px; }
-    .nav.next { padding: 0 10px 0 14px; }
-  }
+  /* Da tablet in su l'SVG mantiene le proporzioni del disegno (1440x200):
+     nessun ritaglio delle cime, a qualsiasi larghezza (16:9, ultra-wide). */
   @media (min-width: 720px) {
-    h1 { font-size: 1.2rem; }
-    .controls { max-width: 760px; }
+    .mountains {
+      height: auto;
+      aspect-ratio: 1440 / 200;
+      margin-top: -1.5vw;     /* le cime possono passare dietro l'area dei pulsanti */
+    }
+  }
+
+  .team {
+    position: relative;
+    z-index: 2;
+    background: var(--primary);
+    color: #fff;
+    padding: clamp(14px, 2.4vh, 26px) var(--inset) calc(env(safe-area-inset-bottom, 0px) + clamp(16px, 3vh, 34px));
+  }
+  .team h2 {
+    margin: 0 0 clamp(10px, 1.8vh, 18px);
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .22em;
+    color: var(--accent-light);
+    text-transform: uppercase;
+  }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 18px;
+  }
+  .team ul { margin: 0; padding: 0; list-style: none; }
+  .team li {
+    font-size: clamp(.9rem, 1.45vw, 1.12rem);
+    line-height: 1.65;
+    font-weight: 500;
+  }
+
+  @media (min-width: 640px) {
+    .cta-wrap { grid-template-columns: 1fr 1fr; width: min(100%, 660px); }
+  }
+  @media (min-width: 900px) {
+    .team-grid { grid-template-columns: repeat(4, 1fr); gap: 0 24px; }
+  }
+  @media (max-width: 560px) {
+    .inst { flex-direction: column; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .spinner { animation-duration: 2.4s; }
-    main iframe, .panel, .scrim { transition: none !important; }
+    .cta { transition: none; }
+    .cta:hover { transform: none; }
   }
 </style>
 </head>
 <body>
-<div class="app no-anim" id="app">
+<div class="page">
 
-  <header>
-    <div class="top">
-      <h1>SADLE <span>– Mappe Interattive</span></h1>
-      <div class="top-actions">
-        <span class="counter" id="counter" aria-live="polite">1 / 7</span>
-        <button class="info-btn" id="infoBtn" type="button" aria-expanded="false" aria-controls="panel" aria-label="Mostra o nascondi la scheda informativa">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>
-          <span>Info</span>
-        </button>
-      </div>
+  <svg class="topo" id="topo" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"></svg>
+
+  <header class="inst">
+    <div>
+      <p class="uni">Politecnico di Milano</p>
+      <p class="dept">Ingegneria per l’Ambiente e il Territorio</p>
     </div>
-    <div class="controls">
-      <button class="nav prev" id="prev" type="button" aria-label="Tavola precedente">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-        <span class="lbl">Precedente</span>
-      </button>
-      <div class="select-wrap">
-        <select id="picker" aria-label="Scegli la tavola"></select>
-      </div>
-      <button class="nav next" id="next" type="button" aria-label="Tavola successiva">
-        <span class="lbl">Successiva</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-      </button>
-    </div>
+    <p class="date">10 Dicembre 2026</p>
   </header>
 
-  <div class="workspace">
+  <main class="hero">
+    <img class="logo" id="logo" src="images/logo.png" alt="SADLE – Sub-Alp Data Link Express" decoding="async">
+    <div class="wordmark" id="wordmark" hidden>
+      <b>SADLE</b>
+      <span>SUB-ALP DATA LINK EXPRESS</span>
+    </div>
 
-    <aside class="panel" id="panel" data-open="false" data-state="idle" aria-label="Scheda informativa della tavola">
-      <div class="panel-inner">
-        <div class="panel-bar">
-          <div class="panel-title" id="panelTitle">Scheda informativa</div>
-          <div class="zoom" role="group" aria-label="Zoom della scheda">
-            <button id="zOut" type="button" aria-label="Riduci">−</button>
-            <button id="zReset" class="pct" type="button" aria-label="Ripristina zoom">100%</button>
-            <button id="zIn" type="button" aria-label="Ingrandisci">+</button>
-          </div>
-          <button class="panel-close" id="panelClose" type="button">✕ Chiudi</button>
-        </div>
-        <div class="panel-scroll" id="scroller">
-          <img id="infoImg" alt="" decoding="async" draggable="false">
-          <div class="panel-msg" id="panelMsg" role="status">
-            <div class="spinner" aria-hidden="true"></div>
-            <div id="panelMsgText">Caricamento scheda…</div>
-          </div>
-        </div>
-      </div>
-    </aside>
+    <nav class="cta-wrap" aria-label="Modalità di consultazione">
+      <a class="cta primary" href="pages/dynamic.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+        <span>Mappe Interattive</span>
+      </a>
+      <a class="cta secondary" href="pages/static.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8.5 9"/></svg>
+        <span>Tavole Statiche</span>
+      </a>
+    </nav>
+  </main>
 
-    <main id="stage">
-      <div class="overlay" id="overlay" role="status">
-        <div class="spinner" aria-hidden="true"></div>
-        <div class="msg">Caricamento cartografia…</div>
-        <div class="err" id="errText">La mappa sta impiegando più tempo del previsto. Controlla la connessione e riprova.</div>
-        <div class="actions">
-          <button class="btn" id="retry" type="button">Riprova</button>
-          <a class="btn alt" id="openTab" href="#" target="_blank" rel="noopener">Apri in una nuova scheda</a>
-        </div>
-      </div>
-      <noscript><p style="padding:24px">Per visualizzare le mappe interattive è necessario abilitare JavaScript.</p></noscript>
-    </main>
+  <svg class="mountains" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <defs>
+      <polygon id="hxg" points="0,-12 10.4,-6 10.4,6 0,12 -10.4,6 -10.4,-6" fill="#4E9A51" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/>
+      <polygon id="hxb" points="0,-12 10.4,-6 10.4,6 0,12 -10.4,6 -10.4,-6" fill="#2B7FC4" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/>
+    </defs>
+    <path d="M0 118 L110 78 L300 26 L430 62 L560 100 L710 76 L860 22 L985 46 L1090 72 L1200 78 L1330 36 L1440 8 L1440 200 L0 200Z" fill="#CFE3F0"/>
+    <path d="M0 140 L150 98 L320 84 L470 112 L620 128 L740 104 L860 84 L1000 108 L1130 128 L1300 108 L1440 126 L1440 200 L0 200Z" fill="#A9CFB4"/>
+    <path d="M0 178 L110 158 L240 170 L420 144 L600 166 L750 148 L900 172 L1080 142 L1250 168 L1380 154 L1440 162 L1440 200 L0 200Z" fill="#134E5E"/>
+    <polyline points="0,178 110,158 240,170 420,144 600,166 750,148 900,172 1080,142 1250,168 1380,154 1440,162" fill="none" stroke="#4E9A51" stroke-width="3.5" stroke-linejoin="round"/>
+    <polyline points="140,70 320,50 624,84 818,56 1092,78 1290,60" fill="none" stroke="#134E5E" stroke-width="3.2" stroke-dasharray="8 6" stroke-linejoin="round"/>
+    <use href="#hxg" x="140" y="70"/>
+    <use href="#hxb" x="320" y="50"/>
+    <use href="#hxg" x="624" y="84"/>
+    <use href="#hxb" x="818" y="56"/>
+    <use href="#hxg" x="1092" y="78"/>
+    <use href="#hxb" x="1290" y="60"/>
+  </svg>
 
-  </div>
+  <footer class="team">
+    <h2>Gruppo di lavoro</h2>
+    <div class="team-grid">
+      <ul>
+        <li>Agostini Stella</li>
+        <li>Brambilla Matteo</li>
+        <li>Cani Federico Carlo</li>
+      </ul>
+      <ul>
+        <li>Manca Martina</li>
+        <li>Massignan Elia</li>
+        <li>Moura e Silva Sebastião</li>
+      </ul>
+      <ul>
+        <li>Musicò Leonardo</li>
+        <li>Nobile Giovanni Francesco</li>
+        <li>Regonaschi Gaia</li>
+      </ul>
+      <ul>
+        <li>Riva Carlo Maria</li>
+        <li>Varalli Mattia</li>
+      </ul>
+    </div>
+  </footer>
+
 </div>
-<div class="scrim" id="scrim" data-open="false"></div>
 
 <script>
 (function () {
   "use strict";
 
-  // Ordine di presentazione: le tavole corrispondono alle slide indicate.
-  // Ogni cartella contiene index.html (mappa) e info.png (scheda informativa).
-  var TAVOLE = [
-    { n: 1, dir: "mappe/mappa1/", titolo: "Contesto macroregionale",
-      desc: "Contesto macroregionale e corridoi alpini: Alpino interno, Nordalpino, Pedemontano." },
-    { n: 2, dir: "mappe/mappa2/", titolo: "Progetti pilota",
-      desc: "Infrastrutture di trasporto, poli della conoscenza e flussi multimodali transfrontalieri." },
-    { n: 3, dir: "mappe/mappa3/", titolo: "Zoom-in Gordona (IT)",
-      desc: "Dettaglio locale Gordona (IT): terminale Autoverlad, datacenter interrato e previsioni PTCP." },
-    { n: 4, dir: "mappe/mappa4/", titolo: "Zoom-in Lostallo (CH)",
-      desc: "Dettaglio locale Lostallo (CH): terminale a Cabbiolo, svincolo A13 e datacenter interrato." },
-    { n: 5, dir: "mappe/mappa5/", titolo: "Scenario di riqualificazione",
-      desc: "Confronto Lostallo – Gordona: scenario di riqualificazione transfrontaliera." },
-    { n: 6, dir: "mappe/mappa6/", titolo: "Trasporto pubblico",
-      desc: "Scenario di progetto del trasporto pubblico, servizi alla persona e poli produttivi." },
-    { n: 7, dir: "mappe/mappa7/", titolo: "Corridoi verdi",
-      desc: "Integrazione del progetto con i corridoi verdi: rete ecologica, sentieri e piste ciclabili." }
+  // ---- Logo: nome file da verificare nella cartella ./images/ ----
+  // Il primo nome è quello usato di default; se non esiste la pagina prova
+  // gli altri in ordine e, se nessuno è presente, mostra la scritta SADLE.
+  var LOGO_CANDIDATES = [
+    "images/logo.png", "images/logo.webp", "images/logo.svg", "images/logo.jpg", "images/logo.jpeg",
+    "images/Logo.png", "images/Logo.svg", "images/logo_sadle.png", "images/sadle.png",
+    "images/SADLE.png", "images/SADLE.svg", "images/sadle.svg"
   ];
+  var logo = document.getElementById("logo");
+  var idx = 0;
+  logo.onerror = function () {
+    idx += 1;
+    if (idx < LOGO_CANDIDATES.length) {
+      logo.src = LOGO_CANDIDATES[idx];
+    } else {
+      logo.onerror = null;
+      logo.hidden = true;
+      document.getElementById("wordmark").hidden = false;
+    }
+  };
+  logo.src = LOGO_CANDIDATES[0];
 
-  var LOAD_TIMEOUT_MS = 25000;
-  var ZOOM_MIN = 1, ZOOM_MAX = 5, ZOOM_STEP = 0.5;
-
-  var $ = function (id) { return document.getElementById(id); };
-  var app = $("app"), picker = $("picker"), prevBtn = $("prev"), nextBtn = $("next");
-  var counter = $("counter"), infoBtn = $("infoBtn");
-  var stage = $("stage"), overlay = $("overlay"), retryBtn = $("retry"), openTab = $("openTab");
-  var panel = $("panel"), panelTitle = $("panelTitle"), panelClose = $("panelClose"), scrim = $("scrim");
-  var scroller = $("scroller"), infoImg = $("infoImg"), panelMsgText = $("panelMsgText");
-  var zIn = $("zIn"), zOut = $("zOut"), zReset = $("zReset");
-  var mqDesktop = window.matchMedia("(min-width: 769px)");
-
-  var current = -1, frame = null, timer = null;
-  var panelOpen = mqDesktop.matches;     // desktop: aperta; mobile: chiusa
-  var infoLoadedFor = -1, infoTok = 0, zoom = 1;
-
-  // ---------- Selettore ----------
-  TAVOLE.forEach(function (t, i) {
-    var o = document.createElement("option");
-    o.value = String(i);
-    o.textContent = "Tavola " + t.n + " – " + t.titolo;
-    picker.appendChild(o);
-  });
-
-  // ---------- Mappa (iframe) ----------
-  function setOverlay(state) {          // "loading" | "error" | "off"
-    overlay.hidden = state === "off";
-    overlay.classList.toggle("error", state === "error");
-  }
-
-  // Forza la mappa interna (qgis2web: Leaflet o OpenLayers) a ricalcolare
-  // la propria dimensione, cosi' occupa tutto lo spazio dell'iframe e i
-  // controlli (es. selettore layer) restano ancorati ai bordi.
-  var FIT_CSS =
-    "html,body{width:100%!important;max-width:none!important;height:100%!important;margin:0!important;padding:0!important;overflow:hidden}" +
-    "#map{width:100%!important;max-width:none!important;height:100%!important;margin:0!important;padding:0!important}";
-
-  function fitFrame(f) {
-    f = f || frame;
-    if (!f) return;
-    try {
-      var w = f.contentWindow, d = w && w.document;
-      if (!d || !d.head) return;
-      if (!d.getElementById("sadle-fit")) {
-        var s = d.createElement("style");
-        s.id = "sadle-fit";
-        s.textContent = FIT_CSS;
-        d.head.appendChild(s);
+  // ---- Curve di livello topografiche (decorative, opacità molto bassa) ----
+  var svg = document.getElementById("topo"), NS = "http://www.w3.org/2000/svg";
+  var centers = [
+    { cx: 250,  cy: 250, step: 36, n: 15, a: 0.9, b: 2.1, c: 4.0 },
+    { cx: 1190, cy: 190, step: 40, n: 14, a: 2.6, b: 0.4, c: 1.3 },
+    { cx: 760,  cy: 560, step: 44, n: 12, a: 4.1, b: 3.3, c: 0.7 }
+  ];
+  var d = "";
+  centers.forEach(function (c) {
+    for (var k = 1; k <= c.n; k++) {
+      var r = k * c.step, pts = [];
+      for (var i = 0; i < 64; i++) {
+        var t = i / 64 * Math.PI * 2;
+        var wob = 1 + 0.16 * Math.sin(2 * t + c.a + k * 0.07) + 0.09 * Math.sin(3 * t + c.b) + 0.05 * Math.sin(5 * t + c.c + k * 0.05);
+        pts.push((c.cx + Math.cos(t) * r * wob * 1.45).toFixed(1) + " " + (c.cy + Math.sin(t) * r * wob).toFixed(1));
       }
-      w.dispatchEvent(new Event("resize"));
-      var m = w.map;
-      if (m && typeof m.invalidateSize === "function") m.invalidateSize({ animate: false }); // Leaflet
-      else if (m && typeof m.updateSize === "function") m.updateSize();                      // OpenLayers
-    } catch (e) { /* iframe non accessibile (es. file://) */ }
-  }
-
-  function fitSoon(f) {
-    fitFrame(f);
-    [150, 500, 1200].forEach(function (ms) {
-      setTimeout(function () { if (!f || frame === f) fitFrame(f); }, ms);
-    });
-  }
-
-  // dopo l'apertura/chiusura del pannello: ricalcola subito e a fine transizione
-  function fitAfterLayout() {
-    requestAnimationFrame(function () { fitFrame(); });
-    setTimeout(fitFrame, 120);
-    setTimeout(fitFrame, 300);
-  }
-
-  var resizeTimer = null;
-  function onViewportChange() {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { fitFrame(); }, 100);
-  }
-  window.addEventListener("resize", onViewportChange);
-  window.addEventListener("orientationchange", onViewportChange);
-  if (window.visualViewport) window.visualViewport.addEventListener("resize", onViewportChange);
-  if (window.ResizeObserver) new ResizeObserver(onViewportChange).observe(stage);
-  panel.addEventListener("transitionend", function (e) {
-    if (e.propertyName === "width") fitFrame();
-  });
-
-  function destroyFrame() {
-    clearTimeout(timer);
-    if (frame) {
-      frame.onload = frame.onerror = null;
-      frame.src = "about:blank";        // libera memoria della mappa precedente
-      frame.remove();
-      frame = null;
+      d += "M" + pts.join("L") + "Z";
     }
-  }
-
-  function loadFrame(i) {
-    destroyFrame();
-    setOverlay("loading");
-    var url = TAVOLE[i].dir + "index.html";
-    openTab.href = url;
-
-    var f = document.createElement("iframe");
-    f.title = "Tavola " + TAVOLE[i].n + " – " + TAVOLE[i].titolo;
-    f.setAttribute("allowfullscreen", "");
-    f.onload = function () {
-      clearTimeout(timer);
-      f.classList.add("ready");
-      setOverlay("off");
-      fitSoon(f);
-    };
-    frame = f;
-    stage.appendChild(f);
-    f.src = url;                        // l'unico iframe caricato è quello selezionato
-
-    timer = setTimeout(function () {
-      if (frame === f && !f.classList.contains("ready")) setOverlay("error");
-    }, LOAD_TIMEOUT_MS);
-  }
-
-  // ---------- Scheda informativa (info.png) ----------
-  function setPanelState(state, text) {  // "idle" | "loading" | "ready" | "error"
-    panel.dataset.state = state;
-    if (text) panelMsgText.textContent = text;
-  }
-
-  function resetZoom() {
-    zoom = 1;
-    infoImg.style.width = "100%";
-    scroller.scrollLeft = 0;
-    scroller.scrollTop = 0;
-    updateZoomUi();
-  }
-
-  function updateZoomUi() {
-    zReset.textContent = Math.round(zoom * 100) + "%";
-    zOut.disabled = zoom <= ZOOM_MIN + 0.001;
-    zIn.disabled = zoom >= ZOOM_MAX - 0.001;
-  }
-
-  // Zoom mantenendo fermo il punto (cx, cy) sotto le dita/al centro
-  function applyZoom(z, cx, cy) {
-    z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
-    if (Math.abs(z - zoom) < 0.001) return;
-    var oldW = infoImg.offsetWidth, oldH = infoImg.offsetHeight;
-    if (!oldW || !oldH) return;
-    var fx = (scroller.scrollLeft + cx) / oldW;
-    var fy = (scroller.scrollTop + cy) / oldH;
-    zoom = z;
-    infoImg.style.width = (z * 100) + "%";
-    scroller.scrollLeft = fx * infoImg.offsetWidth - cx;
-    scroller.scrollTop = fy * infoImg.offsetHeight - cy;
-    updateZoomUi();
-  }
-
-  function zoomBy(delta) {
-    applyZoom(zoom + delta, scroller.clientWidth / 2, scroller.clientHeight / 2);
-  }
-
-  // Aggiorna l'immagine solo quando il pannello è visibile (risparmia rete su mobile)
-  function syncInfo() {
-    var t = TAVOLE[current];
-    panelTitle.innerHTML = "";
-    panelTitle.appendChild(document.createTextNode("Tavola " + t.n));
-    var sub = document.createElement("span");
-    sub.className = "sub";
-    sub.textContent = " – " + t.titolo;
-    panelTitle.appendChild(sub);
-    if (!panelOpen || infoLoadedFor === current) return;
-    infoLoadedFor = current;
-    var tok = ++infoTok;
-    resetZoom();
-    setPanelState("loading", "Caricamento scheda…");
-    infoImg.onload = function () {
-      if (tok !== infoTok) return;
-      setPanelState("ready");
-    };
-    infoImg.onerror = function () {
-      if (tok !== infoTok) return;
-      infoLoadedFor = -1;               // alla prossima apertura riprova
-      setPanelState("error", "Scheda informativa non disponibile per questa tavola");
-    };
-    infoImg.alt = "Scheda informativa – Tavola " + t.n + ": " + t.desc;
-    infoImg.src = t.dir + "info.png";
-  }
-
-  function setPanelOpen(open, opts) {
-    panelOpen = open;
-    panel.dataset.open = open ? "true" : "false";
-    scrim.dataset.open = (open && !mqDesktop.matches) ? "true" : "false";
-    infoBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    panel.setAttribute("aria-hidden", open ? "false" : "true");
-    if ("inert" in panel) panel.inert = !open;
-    if (current >= 0) syncInfo();
-    fitAfterLayout();
-    if (opts && opts.focus && !mqDesktop.matches) {
-      if (open) panelClose.focus(); else infoBtn.focus();
-    }
-  }
-
-  // Pinch-to-zoom con due dita (il browser non lo gestisce: touch-action: pan-x pan-y)
-  var pinch = null;
-  function touchDist(t) {
-    var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
-    return Math.sqrt(dx * dx + dy * dy);
-  }
-  scroller.addEventListener("touchstart", function (e) {
-    if (e.touches.length === 2) pinch = { d: touchDist(e.touches) || 1, z: zoom };
-  }, { passive: true });
-  scroller.addEventListener("touchmove", function (e) {
-    if (!pinch || e.touches.length !== 2) return;
-    e.preventDefault();
-    var r = scroller.getBoundingClientRect();
-    var cx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left;
-    var cy = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
-    applyZoom(pinch.z * touchDist(e.touches) / pinch.d, cx, cy);
-  }, { passive: false });
-  function endPinch(e) { if (e.touches.length < 2) pinch = null; }
-  scroller.addEventListener("touchend", endPinch, { passive: true });
-  scroller.addEventListener("touchcancel", endPinch, { passive: true });
-
-  // ---------- Navigazione tra le tavole ----------
-  function show(i, opts) {
-    i = Math.max(0, Math.min(TAVOLE.length - 1, i));
-    if (i === current && !(opts && opts.force)) return;
-    current = i;
-    var t = TAVOLE[i];
-    picker.value = String(i);
-    counter.textContent = t.n + " / " + TAVOLE.length;
-    prevBtn.disabled = i === 0;
-    nextBtn.disabled = i === TAVOLE.length - 1;
-    try { history.replaceState(null, "", "#tavola-" + t.n); } catch (e) {}
-    loadFrame(i);
-    syncInfo();
-  }
-
-  function fromHash() {
-    var m = /^#tavola-(\d+)$/.exec(location.hash);
-    var n = m ? parseInt(m[1], 10) : 1;
-    return (n >= 1 && n <= TAVOLE.length) ? n - 1 : 0;
-  }
-
-  // ---------- Eventi ----------
-  picker.addEventListener("change", function () { show(parseInt(picker.value, 10)); });
-  prevBtn.addEventListener("click", function () { show(current - 1); });
-  nextBtn.addEventListener("click", function () { show(current + 1); });
-  retryBtn.addEventListener("click", function () { show(current, { force: true }); });
-  infoBtn.addEventListener("click", function () { setPanelOpen(!panelOpen, { focus: true }); });
-  panelClose.addEventListener("click", function () { setPanelOpen(false, { focus: true }); });
-  scrim.addEventListener("click", function () { setPanelOpen(false, { focus: true }); });
-  zIn.addEventListener("click", function () { zoomBy(ZOOM_STEP); });
-  zOut.addEventListener("click", function () { zoomBy(-ZOOM_STEP); });
-  zReset.addEventListener("click", resetZoom);
-  window.addEventListener("hashchange", function () { show(fromHash()); });
-
-  // Passaggio verticale <-> orizzontale: ripristina lo stato predefinito della modalità
-  function onModeChange() {
-    resetZoom();
-    setPanelOpen(mqDesktop.matches);
-  }
-  if (mqDesktop.addEventListener) mqDesktop.addEventListener("change", onModeChange);
-  else if (mqDesktop.addListener) mqDesktop.addListener(onModeChange);
-
-  document.addEventListener("keydown", function (e) {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.key === "Escape" && panelOpen && !mqDesktop.matches) { setPanelOpen(false, { focus: true }); return; }
-    if (e.target === picker || panel.contains(e.target)) return;
-    if (e.key === "ArrowLeft") show(current - 1);
-    if (e.key === "ArrowRight") show(current + 1);
   });
-
-  // ---------- Avvio ----------
-  updateZoomUi();
-  show(fromHash());
-  setPanelOpen(panelOpen);
-  requestAnimationFrame(function () {
-    requestAnimationFrame(function () { app.classList.remove("no-anim"); });
-  });
+  var p = document.createElementNS(NS, "path");
+  p.setAttribute("d", d);
+  svg.appendChild(p);
 })();
 </script>
 </body>
