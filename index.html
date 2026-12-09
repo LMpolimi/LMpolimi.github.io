@@ -204,6 +204,24 @@
     color: #fff;
     padding: clamp(14px, 2.4vh, 26px) var(--inset) calc(env(safe-area-inset-bottom, 0px) + clamp(16px, 3vh, 34px));
   }
+  .references-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    max-width: 100%;
+    margin: 0 0 13px;
+    color: #fff;
+    font-size: .92rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+    touch-action: manipulation;
+  }
+  .references-link svg { width: 17px; height: 17px; flex: none; }
+  .references-link:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 2px; }
   .team h2 {
     margin: 0 0 clamp(10px, 1.8vh, 18px);
     font-size: .74rem;
@@ -290,6 +308,10 @@
   </svg>
 
   <footer class="team">
+    <a class="references-link" href="./pages/referenze.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5V22M8 7h8M8 11h8"/></svg>
+      <span>Riferimenti bibliografici e fonti delle tavole</span>
+    </a>
     <h2>Gruppo di lavoro</h2>
     <div class="team-grid">
       <ul>
